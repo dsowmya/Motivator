@@ -31,3 +31,17 @@ targets:
         TARGETED_DEVICE_FAMILY: "1"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+    scheme:
+      testTargets:
+        - MotivatorUITests
+  MotivatorUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - MotivatorUITests
+    dependencies:
+      - target: Motivator
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.personal.motivator.uitests
+        GENERATE_INFOPLIST_FILE: YES
