@@ -32,8 +32,15 @@ jobs:
           set -o pipefail
           mkdir -p "$RUNNER_TEMP/screenshots"
           export TEST_RUNNER_SCREENSHOT_DIR="$RUNNER_TEMP/screenshots"
-          xcodebuild -project Motivator.xcodeproj -scheme Motivator -showdestinations > destinations.txt
-          device=$(sed -nE '/platform:iOS Simulator.*name:iPhone/s/.*[ ,]id:([0-9A-Fa-f-]+).*/\1/p' destinations.txt | head -1)
+          # A fresh runner can take a while to list its simulators, so retry.
+          for attempt in $(seq 1 12); do
+            xcrun simctl list devices available > /dev/null || true
+            xcodebuild -project Motivator.xcodeproj -scheme Motivator -showdestinations > destinations.txt
+            device=$(sed -nE '/platform:iOS Simulator.*name:iPhone/s/.*[ ,]id:([0-9A-Fa-f-]+).*/\1/p' destinations.txt | head -1)
+            if [ -n "$device" ]; then break; fi
+            echo "Simulators not ready (attempt $attempt)"
+            sleep 10
+          done
           if [ -z "$device" ]; then
             echo "No iPhone simulator available"
             cat destinations.txt

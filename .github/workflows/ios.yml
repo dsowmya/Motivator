@@ -1,6 +1,7 @@
 name: iOS build
 
 on:
+  workflow_dispatch:
   push:
     branches: [ "main" ]
   pull_request:
@@ -28,4 +29,18 @@ jobs:
             -project Motivator.xcodeproj \
             -scheme Motivator \
             -destination "generic/platform=iOS Simulator" \
+            -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO
+      # Zipped with ditto so the app keeps its executable permissions.
+      - name: Package simulator app
+        run: |
+          app=build/Build/Products/Debug-iphonesimulator/Motivator.app
+          lipo -archs "$app/Motivator"
+          ditto -c -k --keepParent "$app" Motivator-simulator.zip
+      - name: Upload simulator app
+        uses: actions/upload-artifact@v4
+        with:
+          name: motivator-simulator-app
+          path: Motivator-simulator.zip
+          if-no-files-found: error
+          retention-days: 14
